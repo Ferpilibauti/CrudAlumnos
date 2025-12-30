@@ -1,8 +1,18 @@
-package com.bauti.demo;
+package com.bauti;
 import java.util.List;
 import java.util.Objects;
 
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+
+@Entity
+@Table(name = "alumnos")
 public class Alumno{
+	@Id
+	@GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "alumno_id_seq")
 	private Integer id;
 	private String nYAp;
 	private List<String> materias;
