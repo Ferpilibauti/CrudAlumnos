@@ -1,35 +1,52 @@
-package com.bauti;
+package com.bauti.Entidades;
+
 import java.util.List;
 import java.util.Objects;
 
+import com.fasterxml.jackson.annotation.JsonView;
+
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
+
 
 @Entity
 @Table(name = "alumnos")
 public class Alumno{
 	@Id
-	@GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "alumno_id_seq")
+	@GeneratedValue(strategy = GenerationType.IDENTITY, generator = "alumno_id_seq")
+	@JsonView(Vistas.Basico.class)
 	private Integer id;
+	
+	@JsonView(Vistas.Basico.class)
 	private String nYAp;
-	private List<String> materias;
+	
+	@OneToMany(mappedBy = "alumno", cascade = CascadeType.ALL, orphanRemoval = true)
+	@JsonView(Vistas.AlumnoDetalle.class)
+	private List<Inscripcion> historiaAcademica;
+	
+	@JsonView(Vistas.Basico.class)
 	private String universidad;
+	
 	public Alumno() {
 		super();
 	}
-	public Alumno(Integer id, String nYAp, List<String> materias, String universidad) {
+
+	public Alumno(Integer id, String nYAp, List<Inscripcion> historiaAcademica, String universidad) {
 		super();
 		this.id = id;
 		this.nYAp = nYAp;
-		this.materias = materias;
+		this.historiaAcademica = historiaAcademica;
 		this.universidad = universidad;
 	}
+	
 	@Override
 	public int hashCode() {
-		return Objects.hash(id, materias, nYAp, universidad);
+		return Objects.hash(id, nYAp, universidad);
 	}
 	@Override
 	public boolean equals(Object obj) {
@@ -40,8 +57,8 @@ public class Alumno{
 		if (getClass() != obj.getClass())
 			return false;
 		Alumno other = (Alumno) obj;
-		return Objects.equals(id, other.id) && Objects.equals(materias, other.materias)
-				&& Objects.equals(nYAp, other.nYAp) && Objects.equals(universidad, other.universidad);
+		return Objects.equals(id, other.id) && Objects.equals(nYAp, other.nYAp)
+				&& Objects.equals(universidad, other.universidad);
 	}
 	public Integer getId() {
 		return id;
@@ -49,18 +66,20 @@ public class Alumno{
 	public void setId(Integer id) {
 		this.id = id;
 	}
+	public List<Inscripcion> getHistoriaAcademica() {
+		return historiaAcademica;
+	}
+	public void setHistoriaAcademica(List<Inscripcion> historiaAcademica) {
+		this.historiaAcademica = historiaAcademica;
+	}
+
 	public String getNYAp() {
 		return nYAp;
 	}
 	public void setNYAp(String nYAp) {
 		this.nYAp = nYAp;
 	}
-	public List<String> getMaterias() {
-		return materias;
-	}
-	public void setMaterias(List<String> materias) {
-		this.materias = materias;
-	}
+	
 	public String getUniversidad() {
 		return universidad;
 	}
