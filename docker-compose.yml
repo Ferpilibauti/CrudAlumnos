@@ -1,16 +1,17 @@
 services:
 
   db:
-    image: postgres:16
+    image: postgres:16.4
     ports:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     restart: always
     environment:
-      POSTGRES_USER: Bauti
-      POSTGRES_PASSWORD: hola
-      TZ: UTC
+      - POSTGRES_USER=${DB_USER}
+      - POSTGRES_PASSWORD=${DB_PASSWORD}
+      - POSTGRES_DB=${DB_NAME}
+      - TZ=UTC
       
 volumes:
   postgres_data:

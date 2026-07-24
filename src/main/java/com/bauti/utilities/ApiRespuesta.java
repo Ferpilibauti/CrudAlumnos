@@ -5,29 +5,22 @@ import java.util.Objects;
 
 import org.springframework.data.domain.Page;
 
-import com.bauti.Entidades.Vistas;
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.annotation.JsonView;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class ApiRespuesta <T>{
 
-	@JsonView(Vistas.Basico.class)
-    private String status; 
+    private Status status; 
 	
-	@JsonView(Vistas.Basico.class)
     private String message; 
 	
-	@JsonView(Vistas.Basico.class)
 	private T data; 
 	
-	@JsonView(Vistas.Basico.class)
 	private LocalDateTime ahora;
-	
-	@JsonView(Vistas.Basico.class)
+
 	private Metadatos metadata;
     
-	public ApiRespuesta(String status, String message, T data, LocalDateTime ahora, Metadatos metadatos) {
+	public ApiRespuesta(Status status, String message, T data, LocalDateTime ahora, Metadatos metadatos) {
 		super();
 		this.status = status;
 		this.message = message;
@@ -45,12 +38,16 @@ public class ApiRespuesta <T>{
 		super();
 	}
 
+	public static <T> ApiRespuesta<T> success(String message, T data) {
+        return new ApiRespuesta<>(Status.SUCCESS, message, data, LocalDateTime.now(), null);
+    }
+	
 	public static <T, M> ApiRespuesta<T> success(String message, T data, Page<M> pagina) {
-        return new ApiRespuesta<>("success", message, data, LocalDateTime.now(), Metadatos.pageInfo(pagina));
+        return new ApiRespuesta<>(Status.SUCCESS, message, data, LocalDateTime.now(), Metadatos.pageInfo(pagina));
     }
     
     public static <T> ApiRespuesta<T> error(String message, T data) {
-        return new ApiRespuesta<>("error", message, data, LocalDateTime.now(), null);
+        return new ApiRespuesta<>(Status.ERROR, message, data, LocalDateTime.now(), null);
     }
 	
 	@Override
@@ -67,10 +64,10 @@ public class ApiRespuesta <T>{
 				&& Objects.equals(status, other.status);
 	}
 
-	public String getStatus() {
+	public Status getStatus() {
 		return status;
 	}
-	public void setStatus(String status) {
+	public void setStatus(Status status) {
 		this.status = status;
 	}
 	public String getMessage() {

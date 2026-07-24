@@ -1,26 +1,17 @@
 package com.bauti.utilities;
 
-
 import org.springframework.data.domain.Page;
-
-import com.bauti.Entidades.Vistas;
-import com.fasterxml.jackson.annotation.JsonView;
 
 public class Metadatos {
 
-	@JsonView(Vistas.Basico.class)
 	private int numeroPagina;
 	
-	@JsonView(Vistas.Basico.class)
 	private int sizePagina;
 
-	@JsonView(Vistas.Basico.class)
 	private int totalPaginas;
 	
-	@JsonView(Vistas.Basico.class)
 	private long totalElementos;
 	
-	@JsonView(Vistas.Basico.class)
 	private boolean ultima;
 	
 	public Metadatos(int numeroPagina, int sizePagina, int totalPaginas, long totalElementos, boolean ultima) {
