@@ -12,6 +12,8 @@ import com.bauti.dtos.inscripcion.InscripcionResponseDto;
 import com.bauti.entities.Alumno;
 import com.bauti.entities.Comision;
 import com.bauti.entities.Inscripcion;
+import com.bauti.exceptions.DuplicatedResourceException;
+import com.bauti.exceptions.ResourceNotFoundException;
 import com.bauti.mappers.InscripcionMapper;
 import com.bauti.repositories.AlumnoRepository;
 import com.bauti.repositories.ComisionRepository;
@@ -41,15 +43,15 @@ public class InscripcionServiceImpl implements InscripcionService {
 	@Transactional
 	public InscripcionResponseDto registrarInscripcion(InscripcionRequestDto request) {
 		Alumno alumno = repositorioAlumno.findById(request.alumnoId())
-				.orElseThrow(() -> new RuntimeException("Alumno no encontrado."));
+				.orElseThrow(() -> new ResourceNotFoundException("Alumno no encontrado."));
 		Comision comision = repositorioComision.findById(request.comisionId())
-				.orElseThrow(() -> new RuntimeException("Comision no encontrada."));
+				.orElseThrow(() -> new ResourceNotFoundException("Comision no encontrada."));
 		Integer idMateria = comision.getMateria().getId();
 		
 		boolean yaInscripto = repositorioInscripcion.existsByAlumno_idAndComision_Materia_id(request.alumnoId(), idMateria);
 		
 		if(yaInscripto) {
-			throw new RuntimeException("El alumno ya estaba inscripto en esta materia");
+			throw new DuplicatedResourceException("El alumno ya estaba inscripto en esta materia");
 		}
 		
 		Inscripcion nueva = new Inscripcion();
@@ -81,7 +83,7 @@ public class InscripcionServiceImpl implements InscripcionService {
 	@Transactional
 	public InscripcionResponseDto anularInscripcion(Integer idInscripcion) {
 		Inscripcion borrable = repositorioInscripcion.findById(idInscripcion)
-								.orElseThrow(() -> new RuntimeException("La inscripcion no existe."));
+								.orElseThrow(() -> new ResourceNotFoundException("La inscripcion no existe."));
 		if(borrable.getNotaFinal() != null) {
 			throw new RuntimeException("No se puede anular una inscripcion que tiene nota final");
 		}

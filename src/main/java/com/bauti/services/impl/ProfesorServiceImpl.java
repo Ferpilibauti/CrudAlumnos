@@ -13,6 +13,8 @@ import com.bauti.dtos.profesor.ProfesorRequestDto;
 import com.bauti.dtos.profesor.ProfesorResponseDto;
 import com.bauti.entities.AsignacionDocente;
 import com.bauti.entities.Profesor;
+import com.bauti.exceptions.DuplicatedResourceException;
+import com.bauti.exceptions.ResourceNotFoundException;
 import com.bauti.mappers.ProfesorMapper;
 import com.bauti.repositories.ProfesorRepository;
 import com.bauti.services.ProfesorService;
@@ -41,7 +43,7 @@ public class ProfesorServiceImpl implements ProfesorService {
 	public ProfesorResponseDto obtenerProfesorPorId(Integer id) {
 		return repositorioProfesor.findById(id)
 				.map(mapper::toResponseDTO)
-				.orElseThrow(() -> new RuntimeException("Este profesor no existe."));
+				.orElseThrow(() -> new ResourceNotFoundException("Este profesor no existe."));
 	}
 
 	@Override
@@ -56,14 +58,14 @@ public class ProfesorServiceImpl implements ProfesorService {
 			Optional.ofNullable(request.nYAp()).ifPresent(existente::setnYAp);
 			Optional.ofNullable(request.legajo()).ifPresent(existente::setLegajo);
 			return mapper.toResponseDTO(repositorioProfesor.save(existente));
-		}).orElseThrow(() -> new RuntimeException("Este profesor no existe."));
+		}).orElseThrow(() -> new ResourceNotFoundException("Este profesor no existe."));
 	}
 
 	@Override
 	@Transactional
 	public ProfesorResponseDto borrarProfesor(Integer id) {
 		Profesor aux = repositorioProfesor.findById(id)
-				.orElseThrow(() -> new RuntimeException("El profesor no existe."));
+				.orElseThrow(() -> new ResourceNotFoundException("El profesor no existe."));
 		repositorioProfesor.deleteById(id);
 		return mapper.toResponseDTO(aux);
 	}
@@ -72,7 +74,7 @@ public class ProfesorServiceImpl implements ProfesorService {
 	@Transactional
 	public ProfesorResponseDto registrarProfesor(ProfesorRequestDto request) {
 		if(repositorioProfesor.existsByLegajo(request.legajo()))
-			throw new RuntimeException("Ya existe un profesor con este legajo.");
+			throw new DuplicatedResourceException("Ya existe un profesor con este legajo.");
 		
 		Profesor nuevo = mapper.toEntity(request);
 		nuevo.setAsignaciones(new ArrayList<AsignacionDocente>());

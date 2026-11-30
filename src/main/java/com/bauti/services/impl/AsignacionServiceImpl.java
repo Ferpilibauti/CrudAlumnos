@@ -12,6 +12,8 @@ import com.bauti.dtos.comision.ComisionRequestDto;
 import com.bauti.entities.AsignacionDocente;
 import com.bauti.entities.Comision;
 import com.bauti.entities.Profesor;
+import com.bauti.exceptions.DuplicatedResourceException;
+import com.bauti.exceptions.ResourceNotFoundException;
 import com.bauti.mappers.AsignacionMapper;
 import com.bauti.repositories.AsignacionRepository;
 import com.bauti.repositories.ComisionRepository;
@@ -56,7 +58,7 @@ public class AsignacionServiceImpl implements AsignacionService{
 	@Override
 	public AsignacionResponseDto obtenerAsignacionPorId(Integer id) {
 		return asignacionMapper.toResponseDTO(repositorioAsignacion.findById(id)
-				.orElseThrow(() -> new RuntimeException("No existe Asignacion con ese Id."))); 
+				.orElseThrow(() -> new ResourceNotFoundException("No existe Asignacion con ese Id."))); 
 	}
 
 	//BUG Que pasa si el dato externo (profesor o comision) nuevo no existe? buscarla antes de ingresar datos
@@ -78,10 +80,10 @@ public class AsignacionServiceImpl implements AsignacionService{
 	@Override
 	@Transactional
 	public AsignacionResponseDto registrarAsignacion(AsignacionRequestDto asignacion) {
-		Comision comision = this.repositorioComision.findById(asignacion.comisionId()).orElseThrow(()-> new RuntimeException("No existe esta comision."));
-		Profesor docente = this.repositorioProfesor.findById(asignacion.profesorId()).orElseThrow(()-> new RuntimeException("No existe este profesor."));
+		Comision comision = this.repositorioComision.findById(asignacion.comisionId()).orElseThrow(()-> new ResourceNotFoundException("No existe esta comision."));
+		Profesor docente = this.repositorioProfesor.findById(asignacion.profesorId()).orElseThrow(()-> new ResourceNotFoundException("No existe este profesor."));
 		if(repositorioAsignacion.existsByProfesor_IdAndComision_Id(asignacion.profesorId(), asignacion.comisionId()))
-			throw new RuntimeException("La asignacion ya existe.");
+			throw new DuplicatedResourceException("La asignacion ya existe.");
 		
 		AsignacionDocente nuevo = new AsignacionDocente();
 		nuevo.setCargo(asignacion.cargo());

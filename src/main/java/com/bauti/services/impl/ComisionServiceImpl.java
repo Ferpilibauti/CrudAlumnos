@@ -12,6 +12,8 @@ import com.bauti.dtos.comision.ComisionRequestDto;
 import com.bauti.dtos.comision.ComisionResponseDto;
 import com.bauti.entities.Comision;
 import com.bauti.entities.Materia;
+import com.bauti.exceptions.DuplicatedResourceException;
+import com.bauti.exceptions.ResourceNotFoundException;
 import com.bauti.mappers.ComisionMapper;
 import com.bauti.repositories.ComisionRepository;
 import com.bauti.repositories.MateriaRepository;
@@ -39,9 +41,9 @@ public class ComisionServiceImpl implements ComisionService{
 	@Transactional
 	public ComisionResponseDto registrarComision(ComisionRequestDto comision) {
 		Materia materia = repositorioMateria.findById(comision.materiaId())
-									.orElseThrow(() -> new RuntimeException("La materia con id: " + comision.materiaId() + " no existe."));
+									.orElseThrow(() -> new ResourceNotFoundException("La materia con id: " + comision.materiaId() + " no existe."));
 		if(repositorioComision.existsByMateria_IdAndCicloLectivoAndCodigoHorarioComision(comision.materiaId(), comision.cicloLectivo(), comision.codigoHorarioComision())) {
-			throw new RuntimeException("Ya existe la comision de la materia: " + comision.materiaId() + "con cicloLectivo: " + comision.cicloLectivo() + "y codigoHorario: " + comision.codigoHorarioComision());
+			throw new DuplicatedResourceException("Ya existe la comision de la materia: " + comision.materiaId() + "con cicloLectivo: " + comision.cicloLectivo() + "y codigoHorario: " + comision.codigoHorarioComision());
 		}
 		Comision nueva = new Comision();
 		nueva.setMateria(materia);
@@ -65,7 +67,7 @@ public class ComisionServiceImpl implements ComisionService{
 	@Override
 	public ComisionResponseDto obtenerComisionMateria(Integer idComision, Integer idMateria) {
 		return comisionMapper.toResponseDTO(repositorioComision.findByIdAndMateria_Id(idComision, idMateria)
-				.orElseThrow(() -> new RuntimeException("La comision no existe.")));
+				.orElseThrow(() -> new ResourceNotFoundException("La comision no existe.")));
 	}
 
 	@Override
@@ -76,18 +78,18 @@ public class ComisionServiceImpl implements ComisionService{
 			Optional.ofNullable(comision.codigoHorarioComision()).ifPresent(comisionExistente::setCodigoHorarioComision);
 			Optional.ofNullable(comision.materiaId())
 				.map(idMateria -> repositorioMateria.findById(idMateria)
-						.orElseThrow(() -> new RuntimeException("La materia indicada no existe.")))
+						.orElseThrow(() -> new ResourceNotFoundException("La materia indicada no existe.")))
 				.ifPresent(comisionExistente::setMateria);
 			return comisionMapper.toResponseDTO(repositorioComision.save(comisionExistente));
 			
-		}).orElseThrow(() -> new RuntimeException("No existe esta Comisión con el ID indicado."));
+		}).orElseThrow(() -> new ResourceNotFoundException("No existe esta Comisión con el ID indicado."));
 	}
 
 	@Override
 	@Transactional
 	public ComisionResponseDto borrarComision(Integer id) {
 		Comision borrable = repositorioComision.findById(id)
-				.orElseThrow(() -> new RuntimeException("La comision no existe."));
+				.orElseThrow(() -> new ResourceNotFoundException("La comision no existe."));
 		repositorioComision.deleteById(id);
 		return comisionMapper.toResponseDTO(borrable);
 	}

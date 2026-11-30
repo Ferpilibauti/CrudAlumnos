@@ -10,6 +10,8 @@ import org.springframework.transaction.annotation.Transactional;
 import com.bauti.dtos.materia.MateriaRequestDto;
 import com.bauti.dtos.materia.MateriaResponseDto;
 import com.bauti.entities.Materia;
+import com.bauti.exceptions.DuplicatedResourceException;
+import com.bauti.exceptions.ResourceNotFoundException;
 import com.bauti.mappers.MateriaMapper;
 import com.bauti.repositories.MateriaRepository;
 import com.bauti.services.MateriaService;
@@ -36,7 +38,7 @@ public class MateriaServiceImpl implements MateriaService {
 	public MateriaResponseDto obtenerMateriaPorId(Integer id) {
 		return repositorio.findById(id)
 				.map(mapper::toResponseDTO)
-				.orElseThrow(() -> new RuntimeException("Materia no encontrada."));
+				.orElseThrow(() -> new ResourceNotFoundException("Materia no encontrada."));
 	}
 
 	@Override
@@ -48,7 +50,7 @@ public class MateriaServiceImpl implements MateriaService {
 	@Transactional
 	public MateriaResponseDto salvarMateria(MateriaRequestDto request) {
 		if(repositorio.existsByCodigo(request.codigo())) {
-			throw new RuntimeException("El codigo ya existe.");
+			throw new DuplicatedResourceException("El codigo ya existe.");
 		}
 		Materia nueva = mapper.toEntity(request);
 		return mapper.toResponseDTO(repositorio.save(nueva));
@@ -62,7 +64,7 @@ public class MateriaServiceImpl implements MateriaService {
 			Optional.ofNullable(materia.codigo()).ifPresent(materiaExistente::setCodigo);
 			Optional.ofNullable(materia.nombre()).ifPresent(materiaExistente::setNombre);
 			return mapper.toResponseDTO(repositorio.save(materiaExistente));
-		}).orElseThrow(() -> new RuntimeException("No existe esta Materia"));
+		}).orElseThrow(() -> new ResourceNotFoundException("No existe esta Materia"));
 	}
 
 	@Override

@@ -42,13 +42,13 @@ public class AsignacionController {
 	}
 	
 	@GetMapping("/{idAsignacion}")
-	public ResponseEntity<ApiRespuesta<AsignacionResponseDto>> obtenerAsignacionPorId(@PathVariable Integer id){
+	public ResponseEntity<ApiRespuesta<AsignacionResponseDto>> obtenerAsignacionPorId(@PathVariable("idAsignacion") Integer id){
 			AsignacionResponseDto asignacion = servicio.obtenerAsignacionPorId(id);
 			return new ResponseEntity<ApiRespuesta<AsignacionResponseDto>>(ApiRespuesta.success("Asignacion encontrada", asignacion), HttpStatus.OK);
 	}
 	
 	@DeleteMapping("/{idAsignacion}")
-	public ResponseEntity<ApiRespuesta<AsignacionResponseDto>> eliminarAsignacion(@PathVariable Integer id){
+	public ResponseEntity<ApiRespuesta<AsignacionResponseDto>> eliminarAsignacion(@PathVariable("idAsignacion") Integer id){
 		AsignacionResponseDto borrado = servicio.borrarAsignacion(id);
 			return new ResponseEntity<ApiRespuesta<AsignacionResponseDto>>(ApiRespuesta.success("Asignacion borrada", borrado), HttpStatus.NO_CONTENT);
 	}

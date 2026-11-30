@@ -53,7 +53,7 @@ public class ComisionController {
 			return ResponseEntity.created(null).body(ApiRespuesta.success("Se creo la comision", comision));
 	}
 	
-	@DeleteMapping
+	@DeleteMapping("/{id}")
 	public ResponseEntity<ApiRespuesta<ComisionResponseDto>> borrarComision(@PathVariable Integer id){
 			servicioComision.borrarComision(id);
 			return new ResponseEntity<ApiRespuesta<ComisionResponseDto>>(ApiRespuesta.success("Comision borrada", null), HttpStatus.NO_CONTENT);

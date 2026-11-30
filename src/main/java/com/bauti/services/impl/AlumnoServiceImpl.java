@@ -14,6 +14,7 @@ import com.bauti.dtos.alumno.AlumnoResponseDto;
 import com.bauti.dtos.inscripcion.InscripcionResponseDto;
 import com.bauti.entities.Alumno;
 import com.bauti.entities.Inscripcion;
+import com.bauti.exceptions.ResourceNotFoundException;
 import com.bauti.mappers.AlumnoMapper;
 import com.bauti.mappers.InscripcionMapper;
 import com.bauti.repositories.AlumnoRepository;
@@ -42,7 +43,7 @@ public class AlumnoServiceImpl implements AlumnoService {
 	@Override
 	public AlumnoResponseDto obtenerAlumnoPorId(Integer id) {
 		return repositorio.findById(id).map(alumno -> mapper.toResponseDTO(alumno))
-				.orElseThrow(() -> new RuntimeException("El alumno no existe."));
+				.orElseThrow(() -> new ResourceNotFoundException("El alumno no existe."));
 	}
 
 	public boolean existePorIdAlumno(Integer id) {
@@ -71,7 +72,7 @@ public class AlumnoServiceImpl implements AlumnoService {
 			Optional.ofNullable(alumnoDTO.nYAp()).ifPresent(alumnoExistente::setNYAp);
 			Optional.ofNullable(alumnoDTO.universidad()).ifPresent(alumnoExistente::setUniversidad);
 			return mapper.toResponseDTO(repositorio.save(alumnoExistente));
-		}).orElseThrow(() -> new RuntimeException("No existe este Alumno con el ID indicado."));
+		}).orElseThrow(() -> new ResourceNotFoundException("No existe este Alumno con el ID indicado."));
 	}
 
 	@Transactional(readOnly = true)
@@ -84,6 +85,6 @@ public class AlumnoServiceImpl implements AlumnoService {
 						.map(inscripcionMapper::toResponseDTO) 
 						.toList() 
 				)
-				.orElseThrow(() -> new RuntimeException("No existe este Alumno"));
+				.orElseThrow(() -> new ResourceNotFoundException("No existe este Alumno"));
 	}
 }
